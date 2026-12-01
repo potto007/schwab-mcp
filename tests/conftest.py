@@ -90,6 +90,9 @@ def cli_auth_capture(monkeypatch) -> dict[str, Any]:
             self.path = path
             captured["token_path"] = path
 
+        def write(self, token: Any) -> None:
+            """Accept a token write without touching disk."""
+
     def fake_easy_client(**kwargs: Any) -> object:
         """Capture easy-client arguments and return a fake client."""
         captured["easy_client_kwargs"] = kwargs

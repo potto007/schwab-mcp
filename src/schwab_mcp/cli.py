@@ -105,12 +105,19 @@ def cli():
 
 @cli.command("auth")
 @_common_options("Path to save Schwab token file")
+@click.option(
+    "--manual",
+    is_flag=True,
+    default=False,
+    help="Log in by pasting the redirect URL instead of running a local callback server.",
+)
 def auth(
     token_path: str,
     client_id: str | None,
     client_secret: str | None,
     callback_url: str,
     base_url: str,
+    manual: bool,
 ) -> int:
     """Initialize Schwab client authentication."""
     base_url_problem = _base_url_problem(base_url)
@@ -133,15 +140,24 @@ def auth(
     token_manager = tokens.Manager(token_path)
 
     try:
-        # This will initiate the manual authentication flow
-        schwab_auth.easy_client(
-            client_id=client_id,
-            client_secret=client_secret,
-            callback_url=callback_url,
-            token_manager=token_manager,
-            max_token_age=TOKEN_MAX_AGE_SECONDS,
-            base_url=base_url,
-        )
+        if manual:
+            schwab_auth.client_from_manual_flow(
+                client_id,
+                client_secret,
+                callback_url,
+                token_manager,
+                read_url=lambda: click.prompt("Paste the redirected URL", hide_input=True),
+                base_url=base_url,
+            )
+        else:
+            schwab_auth.easy_client(
+                client_id=client_id,
+                client_secret=client_secret,
+                callback_url=callback_url,
+                token_manager=token_manager,
+                max_token_age=TOKEN_MAX_AGE_SECONDS,
+                base_url=base_url,
+            )
 
         # If we get here, the authentication was successful
         click.echo(f"Authentication successful! Token saved to: {token_path}")
