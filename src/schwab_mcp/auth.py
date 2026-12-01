@@ -2,6 +2,7 @@
 
 import logging
 import urllib.parse
+from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 import multiprocess
@@ -258,3 +259,40 @@ def client_from_login_flow(
             enforce_enums=enforce_enums,
             base_url=base_url,
         )
+
+
+def client_from_manual_flow(
+    client_id: str,
+    client_secret: str,
+    callback_url: str,
+    token_manager: tokens.Manager,
+    read_url: Callable[[], str],
+    asyncio: bool = False,
+    enforce_enums: bool = True,
+    base_url: str = auth.DEFAULT_BASE_URL,
+) -> AsyncClient | Client:
+    """Log in by pasting the redirect URL, for machines no browser can reach the callback on."""
+    auth_context = auth.get_auth_context(client_id, callback_url, base_url=base_url)
+
+    print()
+    print("Manual login. Open this authorization URL in a browser on any device:")
+    print()
+    print(">>", auth_context.authorization_url)
+    print()
+    print("Sign in and approve access. The redirect to the callback URL will then")
+    print("fail to load; that is expected. Copy the full URL from the address bar")
+    print("and paste it below. Do it quickly: Schwab's code expires in about 30 seconds.")
+    print()
+
+    received_url = read_url().strip()
+
+    return auth.client_from_received_url(
+        client_id,
+        client_secret,
+        auth_context,
+        received_url,
+        token_manager.write,
+        asyncio=asyncio,
+        enforce_enums=enforce_enums,
+        base_url=base_url,
+    )

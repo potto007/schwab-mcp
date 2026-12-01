@@ -59,6 +59,8 @@ uv run schwab-mcp auth --callback-url https://127.0.0.1:8182
 
 This will open a browser window for you to log in to Schwab. Once complete, a token will be saved to `~/.local/share/schwab-mcp/token.yaml`.
 
+If no browser on this machine can reach the callback (for example when logging in from a phone), run `schwab-mcp auth --manual`. It prints the authorization URL; open it on any device, sign in, then paste the full URL from the address bar after the redirect fails to load. Paste it quickly: Schwab's code expires in about 30 seconds.
+
 ### Running the Server
 
 Start the MCP server to expose the tools to your MCP client.
