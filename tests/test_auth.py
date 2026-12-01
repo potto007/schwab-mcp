@@ -433,7 +433,7 @@ def test_client_from_login_flow_times_out(
 @pytest.mark.parametrize("exists", [True, False])
 def test_easy_client_non_interactive_never_starts_login_flow(mock_caf: Any, mock_login: Any, exists: bool) -> None:
     """Server mode (interactive=False) raises instead of opening a browser login."""
-    mock_caf.return_value = _make_dummy_client(token_age=6 * 24 * 60 * 60)
+    mock_caf.return_value = _make_dummy_client(token_age=mcp_auth.DEFAULT_MAX_TOKEN_AGE_SECONDS + 1)
 
     with pytest.raises(mcp_auth.LoginRequiredError, match="schwab-mcp auth"):
         mcp_auth.easy_client(
