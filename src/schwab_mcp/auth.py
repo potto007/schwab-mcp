@@ -10,7 +10,8 @@ from schwab.client import AsyncClient, Client
 
 from schwab_mcp import tokens
 
-DEFAULT_MAX_TOKEN_AGE_SECONDS = 5 * 24 * 60 * 60
+SCHWAB_REFRESH_TOKEN_LIFETIME_SECONDS = 7 * 24 * 60 * 60
+DEFAULT_MAX_TOKEN_AGE_SECONDS = SCHWAB_REFRESH_TOKEN_LIFETIME_SECONDS - 60 * 60
 
 if TYPE_CHECKING:
     from multiprocessing import Process as ProcessType, Queue as QueueType
